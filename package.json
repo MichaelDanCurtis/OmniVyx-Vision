@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "show:pack": "node scripts/package-keynote.mjs",
+    "predev": "node scripts/package-keynote.mjs",
+    "prebuild": "node scripts/package-keynote.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
     "test": "vitest",

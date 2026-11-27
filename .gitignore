@@ -3,6 +3,9 @@ node_modules/
 
 # Build outputs
 dist/
+public/shows/
+output/resonance/
+output/Resonance-production-kit.zip
 *.tsbuildinfo
 vite.config.js
 vite.config.d.ts

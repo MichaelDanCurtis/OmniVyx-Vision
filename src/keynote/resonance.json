@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "title": "Resonance",
+  "brand": "OmniVyx",
+  "scenes": [
+    {
+      "name": "Overture",
+      "art": "resonance",
+      "title": "Sound,\ngiven form.",
+      "caption": "An OmniVyx keynote",
+      "seconds": 16,
+      "cue": "sound given form",
+      "notes": "Picture a sheet of silver dust resting on a speaker. The room is quiet. I speak, and a ridge rises through the dust. You're looking at the premise of OmniVyx. Give a voice something it can move."
+    },
+    {
+      "name": "Signal",
+      "art": "signal",
+      "title": "One\nvoice.",
+      "caption": "Every phrase has a shape.",
+      "seconds": 20,
+      "cue": "one voice",
+      "notes": "It starts with one voice. Listen to the shape of a sentence. There's an attack, a long vowel, then a little silence where the idea lands. In rehearsal I can decide which phrase brings the next image into the room."
+    },
+    {
+      "name": "Vision",
+      "art": "aperture",
+      "title": "OmniVyx\nVision.",
+      "caption": "A motion stage for the spoken word.",
+      "seconds": 22,
+      "cue": "into focus",
+      "notes": "Bring that into focus. This is OmniVyx Vision. Think of these three pieces of glass as the story we wrote, the image we made, and the phrase we rehearsed. When those three line up, one sentence can change what everyone in this room sees."
+    },
+    {
+      "name": "Evidence",
+      "art": "chart",
+      "title": "Revenue outlook",
+      "caption": "Illustrative recurring revenue forecast",
+      "seconds": 23,
+      "cue": "show the numbers",
+      "notes": "Let's show the numbers. In this example we start at twelve point four million. Watch the slope between the second and third years. By year four the projection reaches thirty-eight million. These are illustrative figures for this demonstration.",
+      "series": [
+        { "label": "FY24", "value": 12.4 },
+        { "label": "FY25", "value": 18.7 },
+        { "label": "FY26", "value": 27.1 },
+        { "label": "FY27", "value": 38 }
+      ],
+      "unit": "$M"
+    },
+    {
+      "name": "Field",
+      "art": "field",
+      "title": "Take me\nto the coast.",
+      "caption": "Black sand at the waterline",
+      "seconds": 23,
+      "cue": "to the coast",
+      "notes": "Now take me to the coast. The silver ridge from the opening is back, only this time it's a shoreline. This is where I would pause, let the surf move, and ask the audience what they noticed. The image can wait as long as the room needs."
+    },
+    {
+      "name": "Coda",
+      "art": "coda",
+      "title": "Your voice.\nYour stage.",
+      "caption": "OmniVyx",
+      "seconds": 16,
+      "cue": "your stage",
+      "notes": "Everything you saw had a cue. The image, the diagram and the figures were ready before we walked onstage. The timing belongs to the person standing here. Your voice. Your stage."
+    }
+  ]
+}

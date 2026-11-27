@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useReducer, useState } from 'react';
 import { Cpu, Mic, MicOff, RotateCcw, Send } from 'lucide-react';
+import { Keynote } from './keynote/Keynote';
 import { Controls } from './components/Controls';
 import { CuePanel } from './components/CuePanel';
 import { LiveCanvas } from './components/LiveCanvas';
@@ -17,6 +18,10 @@ const VisualEngineProof = lazy(() => import('./visual-engine/VisualEngineProof')
 })));
 
 export function App() {
+  return new URLSearchParams(window.location.search).get('surface') === 'engine' ? <EngineApp/> : <Keynote/>;
+}
+
+function EngineApp() {
   const [surface, setSurface] = useState<'visual-engine' | 'presenter'>('visual-engine');
   const [capabilities, setCapabilities] = useState<PresenterCapabilities | null>(null);
 
@@ -46,6 +51,7 @@ export function App() {
             <span>{capabilities?.nativeShell ? 'Presenter Kernel' : 'Web fallback'}</span>
           </div>
           <nav className="surface-switcher" aria-label="OmniVyx surfaces">
+            <a href="./">Motion studio</a>
             <button
               className={surface === 'visual-engine' ? 'active' : ''}
               type="button"
