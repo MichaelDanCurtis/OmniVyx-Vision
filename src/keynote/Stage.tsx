@@ -5,6 +5,8 @@ import resonance from './art/resonance.webp';
 import field from './art/field.webp';
 import aperture from './art/aperture.webp';
 import coda from './art/coda.webp';
+import approach from './art/approach.webp';
+import passage from './art/passage.webp';
 import resonanceFilm from './art/resonance.mp4';
 import fieldFilm from './art/field.mp4';
 
@@ -13,6 +15,8 @@ export const plates: Partial<Record<Look, string>> = {
   field,
   aperture,
   coda,
+  approach,
+  passage,
 };
 const films: Partial<Record<Look, string>> = {
   resonance: resonanceFilm,
@@ -258,7 +262,13 @@ export const Stage = memo(function Stage({
               key={n}
               aria-hidden={n !== index}
             >
-              <Plate scene={s} moving={!reduced} />
+              <div
+                className="k-camera"
+                data-move={s.camera}
+                style={{ animationDuration: Math.max(4, s.seconds) + 's' }}
+              >
+                <Plate scene={s} moving={!reduced} />
+              </div>
               <div className="k-scrim" />
               <div className="k-folio">
                 <span>

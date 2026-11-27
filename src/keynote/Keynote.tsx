@@ -10,6 +10,9 @@ import {
   Clapperboard,
   CornerDownLeft,
   FileJson,
+  FolderOpen,
+  Timer,
+  Square,
   Maximize2,
   Mic,
   MicOff,
@@ -41,7 +44,12 @@ import {
 import { Stage, Thumbnail } from './Stage';
 import { ScoreEditor } from './ScoreEditor';
 import { authorBrief } from './authorBrief';
+import { readProductionFile } from './importProduction';
+import type { StudioControls } from './productions';
+import { Rehearsal, useTimings, type Take } from './rehearsal';
+import { RehearsalReport } from './RehearsalReport';
 import './keynote.css';
+import './studio.css';
 
 const embedded = document.getElementById('k-embedded-score');
 const draftKey = 'omnivyx.keynote.score.v1';
@@ -61,8 +69,18 @@ function download(content: string, type: string, name: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
-export function Keynote() {
-  const [score, setScore] = useState(initialScore);
+export function Keynote({ studio }: { studio?: StudioControls } = {}) {
+  const [score, setScore] = useState(
+    () => studio?.project.score ?? initialScore(),
+  );
+  const session = useRef<Rehearsal | null>(null);
+  const [recording, record] = useState(false);
+  const [report, showReport] = useState(false);
+  const [lastTake, setLastTake] = useState<Take | undefined>(
+    studio?.project.take,
+  );
+  const [reportError, setReportError] = useState('');
+  const [reportBusy, setReportBusy] = useState(false);
   const [index, setIndex] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const elapsedRef = useRef(0);
@@ -94,11 +112,14 @@ export function Keynote() {
       playStart.current = performance.now() - at * 1000;
       elapsedRef.current = at;
       setElapsed(at);
-      setIndex(Math.min(score.scenes.length - 1, Math.max(0, n)));
+      const next = Math.min(score.scenes.length - 1, Math.max(0, n));
+      session.current?.visit(next, performance.now());
+      setIndex(next);
     },
     [score.scenes.length],
   );
   const toggle = () => {
+    if (session.current) return;
     if (
       !running &&
       index === score.scenes.length - 1 &&
@@ -154,6 +175,7 @@ export function Keynote() {
     function key(e: KeyboardEvent) {
       if (
         editing ||
+        document.querySelector('dialog[open]') ||
         e.metaKey ||
         e.ctrlKey ||
         e.altKey ||
@@ -194,9 +216,12 @@ export function Keynote() {
     return () => window.removeEventListener('keydown', key);
   });
   function cue(line: string) {
+    if (document.querySelector('dialog[open]')) return;
     const phrase = ' ' + normalizePhrase(line) + ' ';
     if (!phrase.trim()) return;
     let target = matchScene(line, score.scenes);
+    if (session.current && target !== undefined)
+      session.current.scenes[target].heard = true;
     if (phrase.includes(' back to the story ') && interruption) {
       go(interruption.index, interruption.elapsed);
       play(interruption.running);
@@ -217,6 +242,7 @@ export function Keynote() {
       return;
     }
     if (target === undefined) {
+      if (session.current) session.current.unmatched++;
       setStatus('Listening · no cue matched');
       return;
     }
@@ -272,7 +298,8 @@ export function Keynote() {
       setStatus('Could not start the microphone.');
     }
   }
-  function apply(s: Score, n: number) {
+  async function apply(s: Score, n: number) {
+    if (studio) await studio.save(s);
     play(false);
     setScore(s);
     setIndex(Math.min(n, s.scenes.length - 1));
@@ -281,7 +308,8 @@ export function Keynote() {
     bookmark(null);
     edit(false);
     try {
-      if (!embedded) localStorage.setItem(draftKey, JSON.stringify(s));
+      if (!embedded && !studio)
+        localStorage.setItem(draftKey, JSON.stringify(s));
       setStatus(
         embedded
           ? 'Score updated · export to keep changes'
@@ -289,6 +317,52 @@ export function Keynote() {
       );
     } catch {
       setStatus('Score updated for this session. Export to keep a copy.');
+    }
+  }
+  function startRehearsal() {
+    play(false);
+    go(0);
+    bookmark(null);
+    showReport(false);
+    showTools(false);
+    session.current = new Rehearsal(score, performance.now());
+    record(true);
+    setStatus('Rehearsal in progress');
+  }
+  async function finishRehearsal() {
+    if (!session.current) return;
+    const take = session.current.finish(performance.now());
+    session.current = null;
+    record(false);
+    setLastTake(take);
+    speech.current?.stop();
+    showReport(true);
+    setReportBusy(true);
+    setReportError('');
+    try {
+      await studio?.save(score, take);
+      setStatus('Rehearsal saved');
+    } catch (e) {
+      setReportError('This run is available in this window. ' + String(e));
+    } finally {
+      setReportBusy(false);
+    }
+  }
+  async function adoptTimings() {
+    if (!lastTake || !studio) return;
+    setReportBusy(true);
+    setReportError('');
+    try {
+      const updated = useTimings(score, lastTake);
+      await studio.save(updated, lastTake);
+      setScore(updated);
+      go(0);
+      showReport(false);
+      setStatus('Rehearsed timings saved');
+    } catch (e) {
+      setReportError(String(e));
+    } finally {
+      setReportBusy(false);
     }
   }
   const slug = score.title.trim().replace(/[^a-zA-Z0-9_-]+/g, '-') || 'OmniVyx';
@@ -329,6 +403,7 @@ export function Keynote() {
       </button>
       <button
         className="k-play"
+        disabled={recording}
         title={running ? 'Pause timed playback' : 'Play timed sequence'}
         aria-label={running ? 'Pause timed playback' : 'Play timed sequence'}
         onClick={toggle}
@@ -358,18 +433,54 @@ export function Keynote() {
             <small>Motion studio</small>
           </div>
           <div className="k-actions">
+            {studio && (
+              <button
+                aria-label="Productions"
+                title="Productions"
+                disabled={recording}
+                onClick={() => {
+                  play(false);
+                  speech.current?.stop();
+                  showTools(false);
+                  studio.openLibrary();
+                }}
+              >
+                <FolderOpen />
+                <span>Productions</span>
+              </button>
+            )}
             <button
               aria-label="Edit score"
+              disabled={recording}
               onClick={() => {
                 play(false);
+                speech.current?.stop();
                 edit(true);
               }}
             >
               <Pencil /> <span>Edit score</span>
             </button>
+            {studio && (
+              <button
+                aria-label="Rehearse"
+                title="Rehearse"
+                disabled={recording}
+                onClick={() => {
+                  play(false);
+                  speech.current?.stop();
+                  setReportError('');
+                  showReport(true);
+                  showTools(false);
+                }}
+              >
+                <Timer />
+                <span>Rehearse</span>
+              </button>
+            )}
             <div className="k-menu-host">
               <button
                 aria-expanded={tools}
+                disabled={recording}
                 aria-label="Show files"
                 title="Show files"
                 onClick={() => showTools(!tools)}
@@ -415,7 +526,7 @@ export function Keynote() {
                     }}
                   >
                     <ArrowUpFromLine />
-                    Import score JSON
+                    Import production
                   </button>
                   {!embedded && (
                     <a href="?surface=engine">
@@ -426,7 +537,11 @@ export function Keynote() {
                 </div>
               )}
             </div>
-            <button className="k-primary" onClick={() => void enter()}>
+            <button
+              className="k-primary"
+              disabled={recording}
+              onClick={() => void enter()}
+            >
               <Maximize2 />
               Present
             </button>
@@ -438,12 +553,28 @@ export function Keynote() {
           {!audience && (
             <div className="k-heading">
               <div>
-                <span className="k-kicker">Motion keynote</span>
+                <span className="k-kicker">
+                  {recording && session.current ? (
+                    <RunClock started={session.current.started} />
+                  ) : (
+                    'Motion keynote'
+                  )}
+                </span>
                 <h2>{score.title}</h2>
               </div>
-              <span className="k-format">
-                16:9 &nbsp; / &nbsp; {clock(total)}
-              </span>
+              {recording ? (
+                <button
+                  className="studio-finish"
+                  onClick={() => void finishRehearsal()}
+                >
+                  <Square />
+                  Finish rehearsal
+                </button>
+              ) : (
+                <span className="k-format">
+                  16:9 &nbsp; / &nbsp; {clock(total)}
+                </span>
+              )}
             </div>
           )}
           <Stage score={score} index={index} />
@@ -580,14 +711,16 @@ export function Keynote() {
       <input
         hidden
         type="file"
-        accept=".json,application/json"
+        accept=".json,.html,application/json,text/html"
         ref={file}
         onChange={async (e) => {
           const f = e.target.files?.[0];
           e.target.value = '';
           if (!f) return;
           try {
-            apply(readScore(await f.text()), 0);
+            const imported = await readProductionFile(f);
+            if (studio) await studio.create(imported);
+            else await apply(imported, 0);
           } catch (err) {
             setStatus(String(err));
           }
@@ -598,9 +731,33 @@ export function Keynote() {
           score={score}
           index={index}
           close={() => edit(false)}
-          save={(s) => apply(s, index)}
+          save={apply}
+          fork={studio?.create}
+        />
+      )}
+      {report && (
+        <RehearsalReport
+          score={score}
+          take={lastTake}
+          busy={reportBusy}
+          error={reportError}
+          close={() => showReport(false)}
+          start={startRehearsal}
+          adopt={() => void adoptTimings()}
         />
       )}
     </main>
   );
+}
+
+function RunClock({ started }: { started: number }) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(
+      () => setSeconds(Math.floor((performance.now() - started) / 1000)),
+      250,
+    );
+    return () => clearInterval(timer);
+  }, [started]);
+  return <>Rehearsal · {clock(seconds)}</>;
 }

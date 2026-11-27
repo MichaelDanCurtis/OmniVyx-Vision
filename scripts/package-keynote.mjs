@@ -1,6 +1,7 @@
 import { build, createServer } from 'vite';
 import react from '@vitejs/plugin-react';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { dirname, extname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -75,7 +76,13 @@ const title = data.title
   .replaceAll('>', '&gt;');
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${css}</style></head><body style="margin:0;background:#000"><div id="root"></div><script type="application/json" id="k-embedded-score">${score.replaceAll('<', '\\u003c')}</script><script>${js}</script></body></html>`;
 await mkdir(dirname(destination), { recursive: true });
-await writeFile(destination, html);
+const temporary = destination + '.' + randomUUID() + '.tmp';
+try {
+  await writeFile(temporary, html);
+  await rename(temporary, destination);
+} finally {
+  await rm(temporary, { force: true });
+}
 console.log(
   'Packed ' +
     destination +

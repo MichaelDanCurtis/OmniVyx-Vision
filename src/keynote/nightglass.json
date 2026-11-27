@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "title": "Nightglass",
+  "brand": "Meridian Observatory",
+  "story": {
+    "audience": "An audience watching a fictional mission briefing",
+    "takeaway": "A change in viewing angle can turn a thin line into a landscape.",
+    "direction": "A quiet flyby in cold sunlight. Let the rings carry the transition between scale and detail."
+  },
+  "scenes": [
+    {
+      "name": "Approach",
+      "camera": "push-in",
+      "art": "approach",
+      "title": "On\napproach.",
+      "caption": "Nightglass · A fictional imaging mission",
+      "seconds": 18,
+      "cue": "on approach",
+      "notes": "We're on approach. From here, the rings look like a single bright stroke across the planet. Keep that image in mind. We're about to change one thing: where we stand."
+    },
+    {
+      "name": "Ring plane",
+      "camera": "track-left",
+      "art": "passage",
+      "title": "Inside the\nring plane.",
+      "caption": "View from the imaging pass",
+      "seconds": 22,
+      "cue": "ring plane",
+      "notes": "Bring us down to the ring plane. The stroke opens out into bands. What looked like a line from a distance now has a foreground, a horizon, and shadows of its own."
+    },
+    {
+      "name": "Capture plan",
+      "art": "chart",
+      "title": "Capture plan",
+      "caption": "Illustrative frames scheduled per pass",
+      "seconds": 20,
+      "cue": "capture plan",
+      "notes": "Here's the capture plan. Eight frames on the first pass establish the outline. By the fourth pass we budget thirty-two to resolve the bands. These numbers describe the fictional mission plan.",
+      "unit": "frames",
+      "series": [
+        { "label": "Pass 1", "value": 8 },
+        { "label": "Pass 2", "value": 16 },
+        { "label": "Pass 3", "value": 24 },
+        { "label": "Pass 4", "value": 32 }
+      ]
+    },
+    {
+      "name": "Departure",
+      "camera": "pull-out",
+      "art": "approach",
+      "title": "One last\nlook.",
+      "caption": "Meridian Observatory",
+      "seconds": 15,
+      "cue": "one last look",
+      "notes": "One last look as we pull away. It's the same thin line we saw at the start. Now we know what it holds."
+    }
+  ]
+}

@@ -3,8 +3,10 @@ node_modules/
 
 # Build outputs
 dist/
+test-results/
 public/shows/
 output/resonance/
+output/nightglass/
 output/Resonance-production-kit.zip
 *.tsbuildinfo
 vite.config.js

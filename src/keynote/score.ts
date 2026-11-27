@@ -8,8 +8,17 @@ export const looks = [
   'chart',
   'field',
   'coda',
+  'approach',
+  'passage',
 ] as const;
 export type Look = (typeof looks)[number];
+export const cameraMoves = [
+  'locked',
+  'push-in',
+  'pull-out',
+  'track-left',
+  'track-right',
+] as const;
 export interface Scene {
   name: string;
   art: Look;
@@ -20,6 +29,7 @@ export interface Scene {
   seconds: number;
   image?: string;
   video?: string;
+  camera?: (typeof cameraMoves)[number];
   series?: { label: string; value: number }[];
   unit?: string;
 }
@@ -27,7 +37,42 @@ export interface Score {
   version: 1;
   title: string;
   brand: string;
+  story?: Story;
   scenes: Scene[];
+}
+export interface Story {
+  audience: string;
+  takeaway: string;
+  direction: string;
+}
+export function outlineScore(
+  title: string,
+  brand: string,
+  story: Story,
+  outline: string,
+  look: Look,
+): Score {
+  const beats = outline
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return readScore(
+    JSON.stringify({
+      version: 1,
+      title: title.trim(),
+      brand: brand.trim(),
+      story,
+      scenes: beats.map((beat, i) => ({
+        name: beat,
+        title: beat,
+        cue: beat,
+        notes: beat,
+        seconds: 20,
+        caption: i === 0 ? brand.trim() : '',
+        art: i === 0 ? look : i === beats.length - 1 ? 'coda' : 'aperture',
+      })),
+    }),
+  );
 }
 export const defaultScore = base as Score;
 export const clock = (sec: number) =>
@@ -47,6 +92,18 @@ export function readScore(raw: string): Score {
   )
     throw Error('Use a version 1 score with 1 to 40 scenes.');
   const cues = new Set<string>();
+  if (
+    score.story !== undefined &&
+    (!score.story ||
+      ![
+        score.story.audience,
+        score.story.takeaway,
+        score.story.direction,
+      ].every((v) => typeof v === 'string'))
+  )
+    throw Error(
+      'The story brief needs an audience, takeaway and visual direction.',
+    );
   for (const [i, s] of score.scenes.entries()) {
     if (
       !s ||
@@ -63,8 +120,12 @@ export function readScore(raw: string): Score {
         'Check the title, cue and duration of scene ' + (i + 1) + '.',
       );
     const cue = normalizePhrase(s.cue);
+    if (s.camera !== undefined && !cameraMoves.includes(s.camera))
+      throw Error('Choose a supported camera move for scene ' + (i + 1) + '.');
     if ('imageFile' in s || 'videoFile' in s)
-      throw Error('Pack local artwork with show:pack before importing this score, or attach the artwork in Edit score.');
+      throw Error(
+        'Pack local artwork with show:pack before importing this score, or attach the artwork in Edit score.',
+      );
     if (!cue || cues.has(cue))
       throw Error('Give each scene a distinct spoken cue.');
     cues.add(cue);

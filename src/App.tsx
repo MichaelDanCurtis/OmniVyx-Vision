@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useReducer, useState } from 'react';
 import { Cpu, Mic, MicOff, RotateCcw, Send } from 'lucide-react';
-import { Keynote } from './keynote/Keynote';
+import { ProductionStudio } from './keynote/ProductionStudio';
 import { Controls } from './components/Controls';
 import { CuePanel } from './components/CuePanel';
 import { LiveCanvas } from './components/LiveCanvas';
@@ -18,7 +18,7 @@ const VisualEngineProof = lazy(() => import('./visual-engine/VisualEngineProof')
 })));
 
 export function App() {
-  return new URLSearchParams(window.location.search).get('surface') === 'engine' ? <EngineApp/> : <Keynote/>;
+  return new URLSearchParams(window.location.search).get('surface') === 'engine' ? <EngineApp/> : <ProductionStudio/>;
 }
 
 function EngineApp() {
