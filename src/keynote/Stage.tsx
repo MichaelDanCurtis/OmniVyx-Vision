@@ -187,7 +187,17 @@ function Plate({ scene, moving }: { scene: Scene; moving: boolean }) {
   const img = scene.image || plates[scene.art];
   const film = scene.video || (!scene.image && films[scene.art]);
   return (
-    <>
+    <div
+      className="k-framing"
+      style={{
+        transform: 'scale(' + (scene.framing?.zoom ?? 1) + ')',
+        transformOrigin:
+          (scene.framing?.focusX ?? 0.5) * 100 +
+          '% ' +
+          (scene.framing?.focusY ?? 0.5) * 100 +
+          '%',
+      }}
+    >
       {img && <img className="k-plate" src={img} alt="" draggable={false} />}
       {moving && film && (
         <video
@@ -202,7 +212,7 @@ function Plate({ scene, moving }: { scene: Scene; moving: boolean }) {
           aria-hidden="true"
         />
       )}
-    </>
+    </div>
   );
 }
 

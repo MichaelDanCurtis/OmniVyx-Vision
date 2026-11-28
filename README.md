@@ -1,5 +1,21 @@
 # OmniVyx Vision
 
+## Live direction with Codex
+
+With Nightglass open, ask Codex to pair the stage and give you a closer shot of the rings. Open the returned private link in the show window once. Codex can inspect the score, hold a scene, change its artwork framing and undo recent framing changes. Studio saves each accepted edit to the production library. For a standalone HTML show, export playable HTML from its studio to keep the edited copy.
+
+Register the local MCP server on macOS or Linux after installing the project dependencies:
+
+```sh
+codex mcp add omnivyx -- "$(command -v node)" "$PWD/mcp/server.mjs"
+```
+
+The stdio server starts a shared loopback stage relay on demand. It uses a private Unix socket in `~/.omnivyx` for local control and port `47361` for paired players. Separate Codex clients can direct the same window. An unpaired portable show runs offline. Use **Disconnect live director** in the transport or studio to detach a window.
+
+The tools are `pair_stage`, `list_stages`, `inspect_stage`, `preview_scene`, `frame_shot` and `undo_framing`. Use the exact cue and score version returned by inspection. Zoom runs from 1 to 3; the focal coordinates run from 0 to 1. Frame edits preserve the playhead by default. Set `reveal` to bring the edited scene on stage and hold it. The reply comes from the player after it applies the change. An acknowledgement timeout calls for fresh inspection.
+
+For a task already open during installation, `node mcp/call.mjs list_stages` uses the same MCP transport. A Studio URL with `?production=nightglass&view=stage` opens directly in audience view. Standalone files made before live direction was added need one rebuild with `show:pack` before pairing.
+
 OmniVyx Vision is a live, AI-directed visual performance environment. A presenter and an AI co-author, rehearse, and perform a scored cinematic show together.
 
 ## Resonance

@@ -30,8 +30,30 @@ export interface Scene {
   image?: string;
   video?: string;
   camera?: (typeof cameraMoves)[number];
+  framing?: Framing;
   series?: { label: string; value: number }[];
   unit?: string;
+}
+export interface Framing {
+  zoom: number;
+  focusX: number;
+  focusY: number;
+}
+export const wideFrame: Framing = { zoom: 1, focusX: 0.5, focusY: 0.5 };
+export function isFraming(value: unknown): value is Framing {
+  if (!value || typeof value !== 'object') return false;
+  const f = value as Framing;
+  return (
+    Number.isFinite(f.zoom) &&
+    f.zoom >= 1 &&
+    f.zoom <= 3 &&
+    Number.isFinite(f.focusX) &&
+    f.focusX >= 0 &&
+    f.focusX <= 1 &&
+    Number.isFinite(f.focusY) &&
+    f.focusY >= 0 &&
+    f.focusY <= 1
+  );
 }
 export interface Score {
   version: 1;
@@ -120,6 +142,8 @@ export function readScore(raw: string): Score {
         'Check the title, cue and duration of scene ' + (i + 1) + '.',
       );
     const cue = normalizePhrase(s.cue);
+    if (s.framing !== undefined && !isFraming(s.framing))
+      throw Error('Invalid artwork framing in scene ' + (i + 1) + '.');
     if (s.camera !== undefined && !cameraMoves.includes(s.camera))
       throw Error('Choose a supported camera move for scene ' + (i + 1) + '.');
     if ('imageFile' in s || 'videoFile' in s)

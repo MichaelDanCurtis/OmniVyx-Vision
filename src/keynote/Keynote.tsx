@@ -11,6 +11,7 @@ import {
   CornerDownLeft,
   FileJson,
   FolderOpen,
+  Unplug,
   Timer,
   Square,
   Maximize2,
@@ -45,6 +46,7 @@ import { Stage, Thumbnail } from './Stage';
 import { ScoreEditor } from './ScoreEditor';
 import { authorBrief } from './authorBrief';
 import { readProductionFile } from './importProduction';
+import { useLiveDirector } from './useLiveDirector';
 import type { StudioControls } from './productions';
 import { Rehearsal, useTimings, type Take } from './rehearsal';
 import { RehearsalReport } from './RehearsalReport';
@@ -86,7 +88,9 @@ export function Keynote({ studio }: { studio?: StudioControls } = {}) {
   const elapsedRef = useRef(0);
   const playStart = useRef(0);
   const [running, play] = useState(!!embedded);
-  const [audience, present] = useState(!!embedded);
+  const [audience, present] = useState(
+    !!embedded || new URLSearchParams(location.search).get('view') === 'stage',
+  );
   const [chrome, showChrome] = useState(true);
   const [editing, edit] = useState(false);
   const [tools, showTools] = useState(false);
@@ -391,6 +395,31 @@ export function Keynote({ studio }: { studio?: StudioControls } = {}) {
     }
     showTools(false);
   }
+  const director = useLiveDirector({
+    score,
+    index,
+    running,
+    locked: editing || recording || report,
+    setScore,
+    save: studio?.save,
+    preview: (n) => {
+      play(false);
+      if (n !== index) go(n);
+    },
+  });
+  const liveControl = director.enabled && (
+    <button
+      title={
+        director.connected
+          ? 'Live director connected · Disconnect'
+          : 'Waiting for director · Disconnect'
+      }
+      aria-label="Disconnect live director"
+      onClick={director.disconnect}
+    >
+      <Unplug />
+    </button>
+  );
   const transport = (
     <>
       <button
@@ -423,6 +452,13 @@ export function Keynote({ studio }: { studio?: StudioControls } = {}) {
   return (
     <main
       className={'k-shell' + (audience ? ' k-audience' : '')}
+      data-director={
+        director.connected
+          ? 'connected'
+          : director.enabled
+            ? 'connecting'
+            : 'off'
+      }
       onPointerMove={audience ? wake : undefined}
       onPointerDown={audience ? wake : undefined}
     >
@@ -433,6 +469,7 @@ export function Keynote({ studio }: { studio?: StudioControls } = {}) {
             <small>Motion studio</small>
           </div>
           <div className="k-actions">
+            {liveControl}
             {studio && (
               <button
                 aria-label="Productions"
@@ -682,6 +719,7 @@ export function Keynote({ studio }: { studio?: StudioControls } = {}) {
           onFocus={wake}
         >
           {transport}
+          {liveControl}
           <button
             aria-label={mic ? 'Stop microphone' : 'Start microphone'}
             title="Microphone"

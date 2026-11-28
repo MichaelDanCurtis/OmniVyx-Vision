@@ -35,7 +35,9 @@
   padding: 8px 0;
   gap: 8px;
 }
-.studio-productions[aria-busy=true] {min-height:200px}
+.studio-productions[aria-busy='true'] {
+  min-height: 200px;
+}
 .k-dialog .studio-project {
   flex: 1;
   min-width: 0;
@@ -291,5 +293,17 @@
   }
   .k-bar {
     padding: 0 8px;
+  }
+}
+.k-framing {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 0.68s cubic-bezier(0.22, 0.71, 0.22, 1),
+    transform-origin 0.68s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-framing {
+    transition: none;
   }
 }
